@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090d1b">
+<title>SCAR WORM.IO</title>
+<style>
+:root{--bg:#090d1b;--panel:#111a30;--muted:#9aa9c8;--cyan:#45e6ff;--pink:#ff4fa3}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:Inter,system-ui,Arial;color:#fff;touch-action:none}
+canvas{display:block;width:100vw;height:100vh;background:radial-gradient(circle at 50% 40%,#172341,#080c18 75%)}
+#hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pill{background:#101a30dd;border:1px solid #344465;border-radius:14px;padding:8px 12px;box-shadow:0 8px 24px #0005;font-size:12px;color:var(--muted)}
+.pill b{color:white;font-size:15px}
+#brand{font-weight:1000;letter-spacing:1.5px;font-size:18px;color:#fff;text-shadow:0 0 18px #42dfff}
+#brand span{color:var(--cyan)}
+#leader{position:absolute;right:12px;top:65px;width:145px;text-align:right}
+#leader .pill{padding:9px;font-size:11px;line-height:1.65}
+#minimapWrap{position:absolute;left:12px;top:76px;width:142px;padding:7px;border:1px solid #496084;border-radius:13px;background:#0b1428df;box-shadow:0 7px 22px #0006}
+#minimapTitle{font-size:10px;font-weight:900;letter-spacing:.8px;color:#b8c9e8;margin:0 0 5px}
+#minimap{display:block;width:100%;height:92px;border-radius:8px;background:#101d32}
+#mapLegend{display:flex;justify-content:space-between;font-size:9px;color:#aab9d3;margin-top:4px}
+.dotGreen{color:#54ff9b}.dotRed{color:#ff536d}
+#leader strong{color:#fff}
+#bottom{position:absolute;bottom:14px;left:14px;right:14px;height:122px;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;pointer-events:none}
+#controls{display:contents;pointer-events:none}
+.ctrl{position:absolute;bottom:27px;min-width:64px;min-height:54px;border:1px solid #52678f;background:#172544ed;color:white;border-radius:17px;padding:12px 15px;font-weight:900;font-size:14px;pointer-events:auto;box-shadow:0 7px 20px #0005}
+#pause{right:0;width:54px;min-width:54px;font-size:20px}
+#boost{left:0;min-width:104px;background:linear-gradient(135deg,#ff4f9a,#8d55ff);border:0;box-shadow:0 0 20px #d34bba66}
+#joystick{grid-column:2;justify-self:center;width:112px;height:112px;border:2px solid #8ba4d477;border-radius:50%;background:radial-gradient(circle,#9db8e22b,#9db8e211);position:relative;pointer-events:auto;touch-action:none;box-shadow:0 5px 22px #0005}
+#knob{position:absolute;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#51eaff,#7a74ff);left:33px;top:33px;box-shadow:0 0 18px #42dfff88}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:#050914b9;backdrop-filter:blur(9px);z-index:5}
+.card{width:min(440px,100%);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#172440,#0d1426);border:1px solid #3b527a;border-radius:24px;padding:22px;box-shadow:0 25px 80px #0009}
+h1{margin:0 0 4px;font-size:34px;letter-spacing:1px}h1 em{font-style:normal;color:var(--cyan)}
+.sub{color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0 18px}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+button{cursor:pointer;font:inherit}
+.primary{width:100%;padding:14px;border:0;border-radius:14px;color:#07111e;font-weight:1000;background:linear-gradient(100deg,#50eaff,#8dffce);margin-top:12px}
+.secondary{padding:11px;border-radius:12px;border:1px solid #43577e;background:#172744;color:#fff}
+.field{width:100%;background:#0b1325;border:1px solid #35496d;border-radius:12px;padding:12px;color:#fff;margin:7px 0 12px}
+.skins{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.skin{border:1px solid #405477;background:#0c1529;border-radius:12px;padding:8px 4px;color:white;font-size:11px}
+.swatch{height:24px;border-radius:9px;margin-bottom:6px}
+.skin.selected{border:2px solid #55eaff;box-shadow:0 0 14px #55eaff55}
+.small{font-size:11px;color:#9aabc9}
+#toast{position:absolute;top:20%;left:50%;transform:translateX(-50%);background:#101a30eF;border:1px solid #4b638d;border-radius:20px;padding:9px 15px;opacity:0;transition:.2s}
+.hidden{display:none!important}
+@media(max-width:520px){#leader{top:62px;width:126px}.pill{padding:7px 9px}#brand{font-size:16px}#minimapWrap{left:9px;top:74px;width:128px;padding:6px}#minimap{height:82px}#bottom{left:10px;right:10px;height:112px}#joystick{width:100px;height:100px}#knob{left:28px;top:28px}#boost{min-width:96px;padding:11px 10px;font-size:13px}#pause{width:50px;min-width:50px}h1{font-size:29px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+ <div class="top">
+  <div class="pill"><div id="brand">SCAR <span>WORM.IO</span></div><div class="small">BOT ARENA • OFFLINE</div></div>
+  <div class="pill">MASS <b id="mass">0</b><br>COINS <b id="coins">0</b></div>
+ </div>
+ <div id="leader"><div class="pill"><strong>🏆 TOP WORMS</strong><div id="scores"></div></div></div>
+ <div id="minimapWrap"><div id="minimapTitle">📍 ARENA RADAR</div><canvas id="minimap" width="284" height="184"></canvas><div id="mapLegend"><span><b class="dotGreen">●</b> YOU</span><span><b class="dotRed">●</b> RIVALS</span></div></div>
+ <div id="bottom">
+  <div id="joystick"><div id="knob"></div></div>
+  <div id="controls"><button class="ctrl" id="pause">Ⅱ</button><button class="ctrl" id="boost">BOOST ⚡</button></div>
+ </div>
+ <div id="toast"></div>
+</div>
+
+<div class="overlay" id="menu">
+ <div class="card">
+  <h1>SCAR <em>WORM.IO</em></h1>
+  <div class="sub">Rangli arena, maxsus skinlar va aqlli botlarga qarshi jang. Internet kerak emas — faqat sen va botlar!</div>
+  <label class="small">O‘YINCHI NOMI</label><input id="nickname" class="field" maxlength="14" value="Player">
+  <div class="row"><div><div class="small">TANLANGAN SKIN</div><b id="skinName">Neon Blue</b></div><div style="text-align:right"><div class="small">ENG YAXSHI NATIJA</div><b id="best">0</b></div></div>
+  <div class="skins" id="skins"></div>
+  <div class="small">Skinlarni tanlash bepul. Har bir o‘yinda botlar bilan bellashasan.</div>
+  <button class="primary" id="play">O‘YINNI BOSHLASH ▶</button>
+  <div class="row"><button class="secondary" id="how">Qanday o‘ynaladi?</button><button class="secondary" id="reset">Natijani tozalash</button></div>
+ </div>
+</div>
+<div class="overlay hidden" id="pauseMenu"><div class="card"><h1>PAUZA</h1><p class="sub">O‘yin vaqtincha to‘xtatildi.</p><button class="primary" id="resume">DAVOM ETISH</button><button class="secondary" style="width:100%;margin-top:8px" id="home">BOSH MENYU</button></div></div>
+<div class="overlay hidden" id="over"><div class="card"><h1>O‘YIN TUGADI</h1><p class="sub" id="result"></p><button class="primary" id="again">QAYTA O‘YNASH</button><button class="secondary" style="width:100%;margin-top:8px" id="toMenu">BOSH MENYU</button></div></div>
+
+<script>
+// @ts-nocheck
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=0,H=0,dpr=1,last=0,running=false,paused=false,player=null,bots=[],foods=[],particles=[],camera={x:0,y:0},arenaHalf=2200,score=0,coins=+(localStorage.scarCoins||0),best=+(localStorage.scarBest||0),selected=0,boosting=false,joy={x:0,y:0},keys={};
+const skins=[
+ {name:'Neon Blue',a:'#36e7ff',b:'#4c70ff'},{name:'Flame',a:'#ff9b36',b:'#ff365f'},
+ {name:'Toxic',a:'#b6ff35',b:'#18c77a'},{name:'Candy',a:'#ff58c8',b:'#a45bff'},
+ {name:'Galaxy',a:'#725bff',b:'#ff62d6'},{name:'Gold',a:'#ffe56b',b:'#ff9b25'},
+ {name:'Ice',a:'#d9ffff',b:'#54aaff'},{name:'Shadow',a:'#8995ad',b:'#29364f'},
+ {name:'Ruby',a:'#ff315b',b:'#a90035'},{name:'Emerald',a:'#48ff9b',b:'#008f68'},
+ {name:'Violet',a:'#c45bff',b:'#622dce'},{name:'Solar',a:'#fff06a',b:'#ff6b24'},
+ {name:'Aqua',a:'#36ffd5',b:'#087eaa'},{name:'Rose',a:'#ff9fcf',b:'#e52f88'},
+ {name:'Lime',a:'#e0ff43',b:'#72ad16'},{name:'Copper',a:'#ffbd83',b:'#a84b26'},
+ {name:'Electric',a:'#8d9bff',b:'#3037d8'},{name:'Mint',a:'#b8ffd7',b:'#38b98b'},
+ {name:'Inferno',a:'#ffdf55',b:'#e32222'},{name:'Aurora',a:'#65fff0',b:'#9c4dff'},
+ {name:'Berry',a:'#f34cff',b:'#701b9e'},{name:'Steel',a:'#d5e2f5',b:'#526b8c'},
+ {name:'Coral',a:'#ff9a78',b:'#f04462'},{name:'Phantom',a:'#b8baff',b:'#35315f'}
+];
+const rand=(a,b)=>a+Math.random()*(b-a),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function resize(){dpr=1;W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity=0,1300)}
+function updateMenu(){ $('coins').textContent=coins;$('best').textContent=best;$('skins').innerHTML='';skins.forEach((s,i)=>{const b=document.createElement('button');b.className='skin'+(i===selected?' selected':'');b.innerHTML=`<div class="swatch" style="background:linear-gradient(110deg,${s.a},${s.b})"></div>${s.name}`;b.onclick=()=>{selected=i;updateMenu()};$('skins').appendChild(b)});$('skinName').textContent=skins[selected].name}
+updateMenu();
+function worm(x,y,name,skin,bot=false){
+ const angle=rand(0,Math.PI*2),length=bot?rand(26,42):28;
+ const w={x,y,angle,speed:bot?rand(1.55,1.9):2.05,r:13,body:[],length,name,skin,bot,alive:true,mass:length,turn:angle,think:0,boost:0,aggression:bot?rand(.35,1):0,personality:rand(0,Math.PI*2)};
+ for(let i=0;i<Math.ceil(length*3);i++)w.body.push({x:x-Math.cos(angle)*i*1.7,y:y-Math.sin(angle)*i*1.7});
+ return w;
+}
+function spawnFood(x=rand(-950,950),y=rand(-950,950),value=1){foods.push({x,y,r:rand(3,6),h:rand(0,360),value})}
+function burst(x,y,h,n=12){n=Math.min(n,8);if(particles.length>100)return;for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-3,3),vy:rand(-3,3),life:rand(20,42),h})}
+function start(){score=0;player=worm(0,0,$('nickname').value.trim()||'Player',selected,false);bots=[];
+ const nameA=['Shadow','Turbo','Crazy','Little','Dark','Neon','Lucky','Frost','Wild','Silent','Mega','Pixel','Storm','Golden','Rapid','Cosmic','Fire','Blue','Cyber','Mystic'];
+ const nameB=['Fox','Wolf','Dragon','Tiger','Ninja','Snake','Raven','Panda','Comet','Spark','Ghost','Hunter','Blaze','Nova','Knight','Viper','Falcon','Cobra','Star','Rider'];
+ const usedNames=new Set([player.name.toLowerCase()]);
+ for(let i=0;i<32;i++){
+  let botName='';
+  for(let tries=0;tries<30;tries++){botName=nameA[Math.floor(rand(0,nameA.length))]+nameB[Math.floor(rand(0,nameB.length))];if(!usedNames.has(botName.toLowerCase()))break}
+  usedNames.add(botName.toLowerCase());
+  let b=worm(rand(-1950,1950),rand(-1950,1950),botName,Math.floor(rand(0,skins.length)),true);
+  b.mass=b.length;b.speed=rand(1.55,1.9);bots.push(b)
+ }
+ foods=[];particles=[];for(let i=0;i<90;i++)spawnFood();camera.x=0;camera.y=0;running=true;paused=false;$('menu').classList.add('hidden');$('over').classList.add('hidden');$('pauseMenu').classList.add('hidden');last=performance.now();requestAnimationFrame(loop)}
+function end(){running=false;best=Math.max(best,score);localStorage.scarBest=best;coins+=Math.floor(score/8);localStorage.scarCoins=coins;$('result').textContent=`Natija: ${score} mass • Eng yaxshi: ${best} • +${Math.floor(score/8)} coin`;$('coins').textContent=coins;$('over').classList.remove('hidden')}
+function moveWorm(w,dt){
+ if(w.bot){
+  w.think-=dt;
+  if(w.think<=0){
+   w.think=rand(28,42);
+   let target=null,bestScore=Infinity;
+   for(const f of foods){
+    const d=Math.hypot(f.x-w.x,f.y-w.y);
+    if(d<560){const value=d/(.7+f.value);if(value<bestScore){bestScore=value;target=f}}
+   }
+   let desired=target?Math.atan2(target.y-w.y,target.x-w.x):w.angle;
+   let avoidX=0,avoidY=0;
+   for(const rival of bots){
+    if(rival===w||!rival.alive)continue;
+    const dx=w.x-rival.x,dy=w.y-rival.y,d=Math.hypot(dx,dy);
+    if(d>0.01&&d<115){const strength=(115-d)/115;avoidX+=(dx/d)*strength;avoidY+=(dy/d)*strength}
+   }
+   const wall=arenaHalf-260;
+   if(w.x>wall)avoidX-=((w.x-wall)/260);if(w.x< -wall)avoidX+=((-wall-w.x)/260);
+   if(w.y>wall)avoidY-=((w.y-wall)/260);if(w.y< -wall)avoidY+=((-wall-w.y)/260);
+   if(Math.hypot(avoidX,avoidY)>.10){
+    const a=Math.atan2(avoidY,avoidX);
+    desired=Math.atan2(Math.sin(desired)*.55+Math.sin(a)*.45,Math.cos(desired)*.55+Math.cos(a)*.45);
+   }
+   desired+=Math.sin(performance.now()*.00045+w.personality)*.035;
+   w.turn=desired;
+  }
+ }else{
+  let dx=joy.x,dy=joy.y;
+  if(keys.ArrowUp||keys.w)dy-=1;if(keys.ArrowDown||keys.s)dy+=1;
+  if(keys.ArrowLeft||keys.a)dx-=1;if(keys.ArrowRight||keys.d)dx+=1;
+  if(Math.hypot(dx,dy)>.12)w.turn=Math.atan2(dy,dx);
+ }
+ const diff=Math.atan2(Math.sin(w.turn-w.angle),Math.cos(w.turn-w.angle));
+ w.angle+=clamp(diff,-(w.bot?.045:.075)*dt,(w.bot?.045:.075)*dt);
+ const boost=!w.bot&&boosting&&w.length>12;w.boost=boost?1:0;
+ const pace=w.bot?(1+w.aggression*.13):1;
+ const speed=w.speed*pace*(boost?1.48:1);
+ w.x+=Math.cos(w.angle)*speed*dt;w.y+=Math.sin(w.angle)*speed*dt;
+ // One trail sample per frame removes visible head/body stepping.
+ w.body.unshift({x:w.x,y:w.y});
+ const need=Math.max(24,Math.floor(w.length*3));
+ if(w.body.length>need)w.body.length=need;
+ if(boost){w.length=Math.max(12,w.length-.045*dt);if(Math.random()<.16)spawnFood(w.x-Math.cos(w.angle)*20,w.y-Math.sin(w.angle)*20,.45)}
+}
+function eat(){for(const w of [player,...bots]){if(!w.alive)continue;for(let i=foods.length-1;i>=0;i--){let f=foods[i];if((w.x-f.x)*(w.x-f.x)+(w.y-f.y)*(w.y-f.y)<(w.r+f.r+3)*(w.r+f.r+3)){w.length+=f.value*.55;w.mass+=f.value;if(w===player)score+=Math.ceil(f.value);burst(f.x,f.y,f.h,3);foods.splice(i,1);spawnFood(rand(-1000,1000),rand(-1000,1000))}}}}
+function collisions(){
+ if(Math.abs(player.x)>=arenaHalf-player.r || Math.abs(player.y)>=arenaHalf-player.r){end();return}
+ const alive=[player,...bots.filter(b=>b.alive)];
+ // Remove bots that reach the arena wall.
+ for(const w of bots){
+  if(!w.alive)continue;
+  if(Math.abs(w.x)>=arenaHalf-w.r||Math.abs(w.y)>=arenaHalf-w.r){w.alive=false;drop(w)}
+ }
+ const active=alive.filter(w=>w.alive);
+ // Pre-calculate body bounds; most worms can then be skipped cheaply.
+ const bounds=new Map();
+ for(const owner of active){
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  for(let i=4;i<owner.body.length;i+=5){
+   const p=owner.body[i];
+   if(p.x<minX)minX=p.x;if(p.x>maxX)maxX=p.x;
+   if(p.y<minY)minY=p.y;if(p.y>maxY)maxY=p.y;
+  }
+  bounds.set(owner,{minX:minX-24,minY:minY-24,maxX:maxX+24,maxY:maxY+24});
+ }
+ for(const head of active){
+  if(!head.alive)continue;
+  for(const owner of active){
+   if(owner===head||!owner.alive)continue;
+   const box=bounds.get(owner);
+   if(head.x<box.minX||head.x>box.maxX||head.y<box.minY||head.y>box.maxY)continue;
+   let hit=false;
+   for(let i=5;i<owner.body.length;i+=5){
+    const p=owner.body[i],dx=head.x-p.x,dy=head.y-p.y;
+    if(dx*dx+dy*dy<(head.r+owner.r*.68)**2){hit=true;break}
+   }
+   if(hit){
+    head.alive=false;
+    if(head===player){end();return}
+    drop(head);break;
+   }
+  }
+ }
+ // Head-to-head collision.
+ const survivors=[player,...bots.filter(b=>b.alive)];
+ for(let i=0;i<survivors.length;i++){
+  const a=survivors[i];if(!a.alive)continue;
+  for(let j=i+1;j<survivors.length;j++){
+   const b=survivors[j];if(!b.alive)continue;
+   const dx=a.x-b.x,dy=a.y-b.y,rr=(a.r+b.r)*.82;
+   if(dx*dx+dy*dy<rr*rr){
+    if(a===player||b===player){end();return}
+    a.alive=false;b.alive=false;drop(a);drop(b);
+   }
+  }
+ }
+}
+function drop(w){for(let i=0;i<Math.min(35,w.length);i++)spawnFood(w.x+rand(-60,60),w.y+rand(-60,60),1.5);burst(w.x,w.y,Math.random()*360,30)}
+function drawWorm(w){
+ const s=skins[w.skin],body=w.body;
+ if(body.length<2)return;
+ // Skip drawing worms outside the visible screen.
+ const sx=w.x-camera.x+W/2,sy=w.y-camera.y+H/2;
+ if(sx<-180||sx>W+180||sy<-180||sy>H+180)return;
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.beginPath();ctx.moveTo(body[0].x,body[0].y);
+ // Draw fewer body points to reduce path work on mobile GPUs.
+ for(let i=0;i<body.length;i+=5)ctx.lineTo(body[i].x,body[i].y);
+ const tail=body[body.length-1];ctx.lineTo(tail.x,tail.y);
+ ctx.strokeStyle=s.b;ctx.lineWidth=w.r*1.75;ctx.stroke();
+ const head=body[0];
+ ctx.beginPath();ctx.arc(head.x,head.y,w.r*.88,0,Math.PI*2);ctx.fillStyle=s.a;ctx.fill();
+ ctx.fillStyle='#07101d';
+ for(const side of [-1,1]){
+  const ex=head.x+Math.cos(w.angle)*5+Math.cos(w.angle+Math.PI/2)*side*5;
+  const ey=head.y+Math.sin(w.angle)*5+Math.sin(w.angle+Math.PI/2)*side*5;
+  ctx.beginPath();ctx.arc(ex,ey,3.1,0,Math.PI*2);ctx.fill();
+ }
+ ctx.fillStyle='white';ctx.font='bold 11px system-ui';ctx.textAlign='center';
+ ctx.fillText(w.name,w.x,w.y-25);
+ ctx.restore();
+}
+function drawRadar(){
+ const mc=$('minimap'),mctx=mc.getContext('2d'),mw=mc.width,mh=mc.height;
+ mctx.clearRect(0,0,mw,mh);
+ mctx.fillStyle='#101d32';mctx.fillRect(0,0,mw,mh);
+ const cx=mw/2,cy=mh/2,range=1050;
+ // Radar grid and rounded border.
+ mctx.strokeStyle='#304363';mctx.lineWidth=1;
+ for(let i=1;i<4;i++){
+  mctx.beginPath();mctx.moveTo(i*mw/4,0);mctx.lineTo(i*mw/4,mh);mctx.stroke();
+  mctx.beginPath();mctx.moveTo(0,i*mh/4);mctx.lineTo(mw,i*mh/4);mctx.stroke();
+ }
+ mctx.strokeStyle='#ff536d';mctx.lineWidth=3;mctx.strokeRect(2,2,mw-4,mh-4);
+ // Player-centered radar: green marker remains centered while rivals move around it.
+ if(player){
+  for(const b of bots){
+   if(!b.alive)continue;
+   const dx=b.x-player.x,dy=b.y-player.y;
+   if(Math.abs(dx)>range||Math.abs(dy)>range)continue;
+   const x=cx+(dx/range)*(mw/2-8),y=cy+(dy/range)*(mh/2-8);
+   mctx.beginPath();mctx.arc(x,y,3.6,0,Math.PI*2);
+   mctx.fillStyle='#ff536d';mctx.fill();
+  }
+  mctx.beginPath();mctx.arc(cx,cy,5.5,0,Math.PI*2);
+  mctx.fillStyle='#54ff9b';mctx.shadowColor='#54ff9b';mctx.shadowBlur=11;mctx.fill();mctx.shadowBlur=0;
+ }
+}
+let hudTick=0;function draw(){ctx.clearRect(0,0,W,H);const follow=1-Math.pow(.90,Math.min(2.2,Math.max(.5,(performance.now()-last)/16.67)));camera.x+=(player.x-camera.x)*follow;camera.y+=(player.y-camera.y)*follow;ctx.save();ctx.translate(W/2-camera.x,H/2-camera.y);
+ // grid and arena
+ ctx.strokeStyle='#26365755';ctx.lineWidth=1;ctx.beginPath();for(let x=Math.floor((camera.x-W/2)/100)*100;x<camera.x+W/2+100;x+=100){ctx.moveTo(x,-arenaHalf);ctx.lineTo(x,arenaHalf)}for(let y=Math.floor((camera.y-H/2)/100)*100;y<camera.y+H/2+100;y+=100){ctx.moveTo(-arenaHalf,y);ctx.lineTo(arenaHalf,y)}ctx.stroke()
+ // Four-sided arena boundary: crossing any edge ends the round.
+ ctx.strokeStyle='#ff536d';ctx.lineWidth=12;ctx.shadowBlur=0;
+ ctx.strokeRect(-arenaHalf,-arenaHalf,arenaHalf*2,arenaHalf*2);ctx.shadowBlur=0;
+ for(const f of foods){if(Math.abs(f.x-camera.x)>W/2+20||Math.abs(f.y-camera.y)>H/2+20)continue;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle=`hsl(${f.h},95%,65%)`;ctx.fill()}
+ for(const b of bots)if(b.alive)drawWorm(b);if(player)drawWorm(player);
+ for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.x+=p.vx;p.y+=p.vy;p.life--;if(p.life<=0){particles[i]=particles[particles.length-1];particles.pop();continue}ctx.fillStyle=`hsla(${p.h},100%,65%,${p.life/42})`;ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,6.283);ctx.fill()}
+ ctx.restore();drawRadar();if(++hudTick%8!==0){$('mass').textContent=score;return}$('mass').textContent=score;
+ let ranking=[...(player?[{name:player.name,mass:player.length,me:true}]:[]),...bots.filter(b=>b.alive).map(b=>({name:b.name,mass:b.length}))].sort((a,b)=>b.mass-a.mass).slice(0,5);$('scores').innerHTML=ranking.map((r,i)=>`${i+1}. ${r.me?'<strong>YOU</strong>':r.name} <strong>${Math.floor(r.mass)}</strong>`).join('<br>');
+}
+function loop(now){if(!running||paused)return;let dt=Math.min((now-last)/16.67,2.2);last=now;moveWorm(player,dt);for(const b of bots)if(b.alive)moveWorm(b,dt);eat();collisions();draw();requestAnimationFrame(loop)}
+$('play').onclick=start;$('again').onclick=start;$('toMenu').onclick=()=>{$('over').classList.add('hidden');$('menu').classList.remove('hidden');updateMenu()};$('pause').onclick=()=>{if(!running)return;paused=true;$('pauseMenu').classList.remove('hidden')};$('resume').onclick=()=>{paused=false;$('pauseMenu').classList.add('hidden');last=performance.now();requestAnimationFrame(loop)};$('home').onclick=()=>{running=false;paused=false;$('pauseMenu').classList.add('hidden');$('menu').classList.remove('hidden');updateMenu()};
+$('how').onclick=()=>toast('Joystick bilan harakatlan. Yemishlarni yig‘. BOOST tezlik beradi, lekin mass kamayadi!');
+$('reset').onclick=()=>{best=0;localStorage.scarBest=0;updateMenu();toast('Eng yaxshi natija tozalandi')};
+$('boost').onpointerdown=e=>{boosting=true;e.currentTarget.setPointerCapture(e.pointerId)};$('boost').onpointerup=$('boost').onpointercancel=()=>boosting=false;
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){boosting=true;e.preventDefault()} });addEventListener('keyup',e=>{keys[e.key]=false;if(e.key===' ')boosting=false});
+const joyEl=$('joystick'),knob=$('knob');let joyOn=false;
+function joyMove(e){let r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,m=Math.hypot(dx,dy),lim=34;if(m>lim){dx=dx/m*lim;dy=dy/m*lim}joy.x=dx/lim;joy.y=dy/lim;knob.style.transform=`translate(${dx}px,${dy}px)`}
+joyEl.onpointerdown=e=>{joyOn=true;joyEl.setPointerCapture(e.pointerId);joyMove(e)};joyEl.onpointermove=e=>{if(joyOn)joyMove(e)};joyEl.onpointerup=joyEl.onpointercancel=()=>{joyOn=false;joy.x=joy.y=0;knob.style.transform='translate(0,0)'};
+draw();
+})();
+</script>
+</body>
+</html>
